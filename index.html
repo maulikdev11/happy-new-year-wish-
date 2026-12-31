@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year, Avani ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    text-align:center;background:linear-gradient(#1b1446,#5b2a6e);color:#fff4e6;
+    font-family:Lora,serif;overflow-x:hidden}
+  canvas{position:fixed;inset:0;pointer-events:none}
+  main{padding:24px;max-width:32rem}
+  h1{font:400 clamp(3rem,13vw,5.5rem)/1.15 'Great Vibes',cursive;color:#ffd58a;margin:0}
+  p{font-size:1.15rem;line-height:1.7}
+  button{font:inherit;padding:12px 28px;border:0;border-radius:99px;background:#ffd58a;color:#1b1446;cursor:pointer}
+  #secret{min-height:4em}
+  #secret.finale{font:400 clamp(3.5rem,17vw,7rem)/1.2 'Great Vibes',cursive;color:#ffd58a;
+    text-shadow:0 0 12px #ff5c8a,0 0 32px #ff2d6f;animation:beat 1.4s ease-in-out infinite}
+  @keyframes beat{50%{transform:scale(1.06)}}
+  @media (prefers-reduced-motion:reduce){#secret.finale{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+  <h1>Happy New Year <span id="name"></span></h1>
+  <p>Another year begins, and you are the one I want to spend all of them with.</p>
+  <button id="open">Open your surprise</button>
+  <p id="secret"></p>
+</main>
+<script>
+// ===== CHANGE THESE =====
+const HER_NAME = "Avani ❤️";
+// Each button click shows the next step: [message, next button text]
+const STEPS = [
+  ["First, a secret: you were the best part of my year. 🌟", "There's more 👀"],
+  ["I love your smile. It fixes my worst days. 😊", "Tap again 💌"],
+  ["Thank you for being patient with me, even when I'm annoying. 🙈", "One more surprise 🎁"],
+  ["In 2027, I promise more time, more laughs and more of your favourite things. 🤝", "Don't stop now ✨"],
+  ["If I could relive one thing, it would be every moment that made you laugh. 😄", "Keep going 🌸"],
+  ["Coupon unlocked: one dinner date, your choice, my treat. 🍝", "Another coupon? 🎟️"],
+  ["Coupon unlocked: one long walk and unlimited ice cream. 🍦", "What else? 🥰"],
+  ["My favourite plan for the future is any plan with you in it. 🏡", "Almost there 💫"],
+  ["Do you want to know who my favourite person is? 🤔", "Yes, tell me!"],
+  ["It's you. It will always be you. ❤️", "One last thing 💝"],
+  ["Happy New Year, Chiku ❤️"]
+];
+// ========================
+
+document.getElementById("name").textContent = HER_NAME;
+
+const c = document.getElementById("sky"), x = c.getContext("2d");
+function size(){ c.width = innerWidth; c.height = innerHeight; }
+addEventListener("resize", size); size();
+
+let bits = [];
+function burst(px, py){
+  const hue = Math.random()*360;
+  for(let i=0;i<60;i++){
+    const a = Math.random()*Math.PI*2, s = Math.random()*4+1;
+    bits.push({x:px, y:py, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:80, hue});
+  }
+}
+function random(){ burst(Math.random()*c.width, Math.random()*c.height*0.6); }
+setInterval(random, 1200);
+
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  bits = bits.filter(b => b.life-- > 0);
+  for(const b of bits){
+    b.x += b.vx; b.y += b.vy; b.vy += 0.04;
+    x.fillStyle = `hsla(${b.hue},100%,70%,${b.life/80})`;
+    x.fillRect(b.x, b.y, 3, 3);
+  }
+  requestAnimationFrame(draw);
+})();
+
+let step = 0;
+const btn = document.getElementById("open"), msg = document.getElementById("secret");
+btn.onclick = () => {
+  [msg.textContent, btn.textContent] = STEPS[step++];
+  const big = step === STEPS.length;
+  if (big) {
+    btn.style.display = "none";
+    msg.classList.add("finale");
+    document.querySelectorAll("main h1, main p:not(#secret)").forEach(el => el.style.display = "none");
+  }
+  for (let i = 0; i < (big ? 20 : 3); i++) setTimeout(random, i*150);
+};
+</script>
+</body>
+</html>
